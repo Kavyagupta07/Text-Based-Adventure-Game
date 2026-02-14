@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Text Adventure Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', 'Segoe UI', serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 700px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* HOME SCREEN */
+        #home-screen {
+            text-align: center;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        #home-screen h1 {
+            font-size: 3em;
+            color: #ffd700;
+            margin-bottom: 50px;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.5);
+            letter-spacing: 2px;
+        }
+
+        #chapter-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .chapter-btn {
+            padding: 18px 30px;
+            font-size: 1.1em;
+            width: 100%;
+            background: linear-gradient(135deg, #0f3460, #16213e);
+            color: #ffd700;
+            border: 2px solid #ffd700;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .chapter-btn:hover {
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            color: #1a1a2e;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(255, 215, 0, 0.4);
+        }
+
+        /* GAME SCREEN */
+        #game-screen {
+            background: rgba(22, 33, 62, 0.95);
+            border: 2px solid #ffd700;
+            border-radius: 12px;
+            padding: 40px;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        #chapter-title {
+            font-size: 2.2em;
+            color: #ffd700;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.5);
+        }
+
+        #story-text {
+            font-size: 1.3em;
+            color: #e0e0e0;
+            line-height: 1.8;
+            margin-bottom: 40px;
+            min-height: 100px;
+            font-style: italic;
+            text-align: left;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 25px;
+            border-radius: 8px;
+            border-left: 4px solid #ffd700;
+        }
+
+        #controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        #controls button {
+            flex: 1;
+            padding: 15px 25px;
+            font-size: 1em;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        #controls button:first-child {
+            background: #e74c3c;
+            color: white;
+        }
+
+        #controls button:first-child:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(231, 76, 60, 0.4);
+        }
+
+        #controls button:last-child {
+            background: #27ae60;
+            color: white;
+        }
+
+        #controls button:last-child:hover {
+            background: #229954;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(39, 174, 96, 0.4);
+        }
+
+        #end-message {
+            text-align: center;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        #end-message h3 {
+            font-size: 2.5em;
+            color: #ffd700;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.5);
+        }
+
+        #end-message button {
+            padding: 15px 40px;
+            font-size: 1.1em;
+            background: linear-gradient(135deg, #0f3460, #16213e);
+            color: #ffd700;
+            border: 2px solid #ffd700;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        #end-message button:hover {
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            color: #1a1a2e;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(255, 215, 0, 0.4);
+        }
+
+        /* ANIMATIONS */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- HOME SCREEN: List of Chapters -->
+        <div id="home-screen">
+            <h1>⚔️ Adventure Quest ⚔️</h1>
+            <div id="chapter-list"></div>
+        </div>
+
+        <!-- GAME SCREEN: The Story -->
+        <div id="game-screen" class="hidden">
+            <h2 id="chapter-title"></h2>
+            <p id="story-text"></p>
+
+            <div id="controls">
+                <button onclick="leaveGame()">Leave</button>
+                <button onclick="nextLine()">Next →</button>
+            </div>
+
+            <div id="end-message" class="hidden">
+                <h3>✨ The End ✨</h3>
+                <button onclick="leaveGame()">Back to Home</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentStory = [];
+        let currentIndex = 0;
+
+        // Load chapters on start
+        fetch('/api/stories')
+            .then(res => res.json())
+            .then(stories => {
+                const list = document.getElementById('chapter-list');
+                stories.forEach(story => {
+                    const btn = document.createElement('button');
+                    btn.className = 'chapter-btn';
+                    btn.innerText = story.title;
+                    btn.onclick = () => startStory(story);
+                    list.appendChild(btn);
+                });
+            });
+
+        function startStory(story) {
+            currentStory = story.lines;
+            currentIndex = 0;
+
+            // Update UI
+            document.getElementById('home-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            document.getElementById('controls').classList.remove('hidden');
+            document.getElementById('end-message').classList.add('hidden');
+
+            document.getElementById('chapter-title').innerText = story.title;
+            document.getElementById('story-text').innerText = '';
+            showLine();
+        }
+
+        function showLine() {
+            const storyTextElement = document.getElementById('story-text');
+            if (currentIndex < currentStory.length) {
+                const currentText = storyTextElement.innerText;
+                const newLine = currentText ? '\n\n' + currentStory[currentIndex] : currentStory[currentIndex];
+                storyTextElement.innerText += newLine;
+            } else {
+                // Story Finished
+                document.getElementById('controls').classList.add('hidden');
+                document.getElementById('end-message').classList.remove('hidden');
+            }
+        }
+
+        function nextLine() {
+            currentIndex++;
+            showLine();
+        }
+
+        function leaveGame() {
+            // Reset and go home
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('home-screen').classList.remove('hidden');
+        }
+    </script>
+</body>
+
+</html>
